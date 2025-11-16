@@ -1,0 +1,422 @@
+
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Configuration
+local DEFAULT_KEY = "elitebonds"  -- Change this to your desired default key
+local DISCORD_SERVER = "https://discord.gg/rXS2kxPEH"  -- Replace with your actual Discord invite
+
+-- Enhanced Aurora Theme Colors
+local AURORA_COLORS = {
+    primary = Color3.fromRGB(0, 162, 255),  -- Electric blue
+    secondary = Color3.fromRGB(138, 43, 226),  -- Blue-violet
+    accent = Color3.fromRGB(255, 20, 147),  -- Deep pink
+    background = Color3.fromRGB(25, 25, 50),  -- Dark navy
+    text = Color3.fromRGB(255, 255, 255),  -- White
+    error = Color3.fromRGB(255, 69, 0),  -- Orange red
+    neonGlow = Color3.fromRGB(0, 255, 255)  -- Cyan for neon glow
+}
+
+-- Create Key Verification GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "EliteKeySystem"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame (Enhanced Aurora-themed with neon glow)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 400, 0, 300)
+mainFrame.Position = UDim2.new(0.5, -200, 0.5, -150)
+mainFrame.BackgroundColor3 = AURORA_COLORS.background
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Add corner radius
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 12)
+mainCorner.Parent = mainFrame
+
+-- Enhanced gradient for aurora effect (multi-color shift)
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, AURORA_COLORS.primary),
+    ColorSequenceKeypoint.new(0.3, AURORA_COLORS.secondary),
+    ColorSequenceKeypoint.new(0.7, AURORA_COLORS.accent),
+    ColorSequenceKeypoint.new(1, AURORA_COLORS.primary)
+}
+gradient.Rotation = 45
+gradient.Parent = mainFrame
+
+-- Neon glow stroke for main frame
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = AURORA_COLORS.neonGlow
+mainStroke.Thickness = 3
+mainStroke.Transparency = 0.5
+mainStroke.Parent = mainFrame
+
+-- Pulsing glow animation for main frame
+spawn(function()
+    while mainFrame.Parent do
+        TweenService:Create(mainStroke, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Transparency = 0}):Play()
+        wait(1.5)
+        TweenService:Create(mainStroke, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Transparency = 0.5}):Play()
+    end
+end)
+
+-- Title Label
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, 0, 0, 50)
+titleLabel.Position = UDim2.new(0, 0, 0, 10)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "EliteHub KeySystem"
+titleLabel.TextColor3 = AURORA_COLORS.text
+titleLabel.TextScaled = true
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Parent = mainFrame
+
+-- Neon glow for title
+local titleStroke = Instance.new("UIStroke")
+titleStroke.Color = AURORA_COLORS.accent
+titleStroke.Thickness = 2
+titleStroke.Transparency = 0.3
+titleStroke.Parent = titleLabel
+titleStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Key Input Box
+local keyInput = Instance.new("TextBox")
+keyInput.Name = "KeyInput"
+keyInput.Size = UDim2.new(0.8, 0, 0, 40)
+keyInput.Position = UDim2.new(0.1, 0, 0, 80)
+keyInput.BackgroundColor3 = AURORA_COLORS.text
+keyInput.BorderSizePixel = 0
+keyInput.Text = ""
+keyInput.PlaceholderText = "Enter your key here..."
+keyInput.TextColor3 = AURORA_COLORS.background
+keyInput.TextScaled = true
+keyInput.Font = Enum.Font.Gotham
+keyInput.Parent = mainFrame
+
+local inputCorner = Instance.new("UICorner")
+inputCorner.CornerRadius = UDim.new(0, 8)
+inputCorner.Parent = keyInput
+
+-- Neon glow for input
+local inputStroke = Instance.new("UIStroke")
+inputStroke.Color = AURORA_COLORS.primary
+inputStroke.Thickness = 2
+inputStroke.Transparency = 0.4
+inputStroke.Parent = keyInput
+
+-- Submit Key Button
+local submitButton = Instance.new("TextButton")
+submitButton.Name = "SubmitButton"
+submitButton.Size = UDim2.new(0.35, 0, 0, 40)
+submitButton.Position = UDim2.new(0.1, 0, 0, 140)
+submitButton.BackgroundColor3 = AURORA_COLORS.accent
+submitButton.BorderSizePixel = 0
+submitButton.Text = "Submit Key"
+submitButton.TextColor3 = AURORA_COLORS.text
+submitButton.TextScaled = true
+submitButton.Font = Enum.Font.GothamBold
+submitButton.Parent = mainFrame
+
+local submitCorner = Instance.new("UICorner")
+submitCorner.CornerRadius = UDim.new(0, 8)
+submitCorner.Parent = submitButton
+
+-- Neon glow for submit button
+local submitStroke = Instance.new("UIStroke")
+submitStroke.Color = AURORA_COLORS.neonGlow
+submitStroke.Thickness = 2.5
+submitStroke.Transparency = 0.2
+submitStroke.Parent = submitButton
+
+-- Get Key Button
+local getKeyButton = Instance.new("TextButton")
+getKeyButton.Name = "GetKeyButton"
+getKeyButton.Size = UDim2.new(0.35, 0, 0, 40)
+getKeyButton.Position = UDim2.new(0.55, 0, 0, 140)
+getKeyButton.BackgroundColor3 = AURORA_COLORS.primary
+getKeyButton.BorderSizePixel = 0
+getKeyButton.Text = "Get Key"
+getKeyButton.TextColor3 = AURORA_COLORS.text
+getKeyButton.TextScaled = true
+getKeyButton.Font = Enum.Font.GothamBold
+getKeyButton.Parent = mainFrame
+
+local getKeyCorner = Instance.new("UICorner")
+getKeyCorner.CornerRadius = UDim.new(0, 8)
+getKeyCorner.Parent = getKeyButton
+
+-- Neon glow for get key button
+local getKeyStroke = Instance.new("UIStroke")
+getKeyStroke.Color = AURORA_COLORS.secondary
+getKeyStroke.Thickness = 2.5
+getKeyStroke.Transparency = 0.2
+getKeyStroke.Parent = getKeyButton
+
+-- Status Label
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusLabel"
+statusLabel.Size = UDim2.new(0.8, 0, 0, 30)
+statusLabel.Position = UDim2.new(0.1, 0, 0, 200)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "elite hub script by kira"
+statusLabel.TextColor3 = AURORA_COLORS.text
+statusLabel.TextScaled = true
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.Parent = mainFrame
+
+-- Discord Link Label
+local discordLabel = Instance.new("TextLabel")
+discordLabel.Name = "DiscordLabel"
+discordLabel.Size = UDim2.new(1, 0, 0, 30)
+discordLabel.Position = UDim2.new(0, 0, 0, 240)
+discordLabel.BackgroundTransparency = 1
+discordLabel.Text = "Join Discord for key: " 
+discordLabel.TextColor3 = AURORA_COLORS.secondary
+discordLabel.TextScaled = true
+discordLabel.Font = Enum.Font.Gotham
+discordLabel.TextXAlignment = Enum.TextXAlignment.Center
+discordLabel.Parent = mainFrame
+
+-- Neon glow for discord label
+local discordStroke = Instance.new("UIStroke")
+discordStroke.Color = AURORA_COLORS.accent
+discordStroke.Thickness = 1.5
+discordStroke.Transparency = 0.6
+discordStroke.Parent = discordLabel
+discordStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Elite Farm Script Function
+local function runEliteFarmScript()
+    if not game:IsLoaded() then
+        game.Loaded:Wait()
+    end
+    repeat task.wait() until game.Players.LocalPlayer.Character and game.Players.LocalPlayer.PlayerGui:FindFirstChild("LoadingScreenPrefab") == nil
+    game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("EndDecision"):FireServer(false)
+    if game.CoreGui:FindFirstChild("BondCheck") == nil then
+        local gui = Instance.new("ScreenGui", game.CoreGui)
+        gui.Name = "BondCheck"
+
+        local Frame = Instance.new("Frame")
+        Frame.Name = "Bond"
+        Frame.Size = UDim2.new(0.13, 0, 0.1, 0)
+        Frame.Position = UDim2.new(0.03, 0, 0.05, 0)
+        Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+        Frame.BorderColor3 = Color3.new(0, 0, 0)
+        Frame.BorderSizePixel = 1
+        Frame.Active = true
+        Frame.BackgroundTransparency = 0.3
+        Frame.Draggable = true
+        Frame.Parent = gui
+
+        local UICorner = Instance.new("UICorner")
+        UICorner.CornerRadius = UDim.new(1, 0)
+        UICorner.Parent = Frame
+
+        local UIStroke = Instance.new("UIStroke")
+        UIStroke.Color = Color3.new(0, 0, 0)
+        UIStroke.Thickness = 2.3
+        UIStroke.Parent = Frame
+
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.Size = UDim2.new(1, 0, 1, 0)
+        TextLabel.Position = UDim2.new(0, 0, 0, 0)
+        TextLabel.BackgroundColor3 = Color3.new(255, 255, 255)
+        TextLabel.BorderColor3 = Color3.new(0, 0, 0)
+        TextLabel.BorderSizePixel = 1
+        TextLabel.Text = "Really"
+        TextLabel.TextSize = 20
+        TextLabel.FontFace = Font.new("rbxassetid://12187372175", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.TextColor3 = Color3.new(0, 0, 0)
+        TextLabel.Parent = Frame
+    end
+    _G.Bond = 0
+    workspace.RuntimeItems.ChildAdded:Connect(function(v)
+        if v.Name:find("Bond") and v:FindFirstChild("Part") then
+            v.Destroying:Connect(function()
+                _G.Bond += 1
+            end)
+        end
+    end)
+    spawn(function()
+        repeat task.wait()
+            if game.CoreGui.BondCheck:FindFirstChild("Bond") and game.CoreGui.BondCheck.Bond:FindFirstChild("TextLabel") then
+                game.CoreGui.BondCheck.Bond:FindFirstChild("TextLabel").Text = "Bond (+".._G.Bond..")"
+            end
+        until game.CoreGui:FindFirstChild("BondCheck") == nil
+    end)
+    if game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+        game.Workspace.CurrentCamera.CameraSubject = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+    end
+    game.Players.LocalPlayer.CameraMode = "Classic"
+    game.Players.LocalPlayer.CameraMaxZoomDistance = math.huge
+    game.Players.LocalPlayer.CameraMinZoomDistance = 30
+    game.Players.LocalPlayer.Character.HumanoidRootPart.Anchored = true
+    wait(0.5)
+    repeat task.wait()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.Anchored = true
+        wait(0.5)
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(80, 3, -9000)
+        repeat task.wait() until workspace.RuntimeItems:FindFirstChild("MaximGun")
+        wait(0.3)
+        for i, v in pairs(workspace.RuntimeItems:GetChildren()) do
+            if v.Name == "MaximGun" and v:FindFirstChild("VehicleSeat") then
+                v.VehicleSeat.Disabled = false
+                v.VehicleSeat:SetAttribute("Disabled", false)
+                v.VehicleSeat:Sit(game.Players.LocalPlayer.Character:FindFirstChild("Humanoid"))
+            end
+        end
+        wait(0.5)
+        for i, v in pairs(workspace.RuntimeItems:GetChildren()) do
+            if v.Name == "MaximGun" and v:FindFirstChild("VehicleSeat") and (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.VehicleSeat.Position).Magnitude < 400 then
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.VehicleSeat.CFrame
+            end
+        end
+        wait(1)
+        game.Players.LocalPlayer.Character.HumanoidRootPart.Anchored = false
+    until game.Players.LocalPlayer.Character:FindFirstChild("Humanoid").Sit == true
+    wait(0.5)
+    game.Players.LocalPlayer.Character:FindFirstChild("Humanoid").Sit = false
+    wait(0.5)
+    repeat task.wait()
+        for i, v in pairs(workspace.RuntimeItems:GetChildren()) do
+            if v.Name == "MaximGun" and v:FindFirstChild("VehicleSeat") and (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.VehicleSeat.Position).Magnitude < 400 then
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.VehicleSeat.CFrame
+            end
+        end
+    until game.Players.LocalPlayer.Character:FindFirstChild("Humanoid").Sit == true
+    wait(0.9)
+    for i, v in pairs(workspace:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("RequiredComponents") then
+            if v.RequiredComponents:FindFirstChild("Controls") and v.RequiredComponents.Controls:FindFirstChild("ConductorSeat") and v.RequiredComponents.Controls.ConductorSeat:FindFirstChild("VehicleSeat") then
+                local TpTrain = game:GetService("TweenService"):Create(game.Players.LocalPlayer.Character.HumanoidRootPart, TweenInfo.new(25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {CFrame = v.RequiredComponents.Controls.ConductorSeat:FindFirstChild("VehicleSeat").CFrame * CFrame.new(0, 20, 0)})
+                TpTrain:Play()
+                if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid") and game.Players.LocalPlayer.Character.Humanoid.RootPart and game.Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("VelocityHandler") == nil then
+                    local bv = Instance.new("BodyVelocity")
+                    bv.Name = "VelocityHandler"
+                    bv.Parent = game.Players.LocalPlayer.Character.HumanoidRootPart
+                    bv.MaxForce = Vector3.new(100000, 100000, 100000)
+                    bv.Velocity = Vector3.new(0, 0, 0)
+                end
+                TpTrain.Completed:Wait()
+            end
+        end
+    end
+    wait(1)
+    while true do
+        if game.Players.LocalPlayer.Character:FindFirstChild("Humanoid").Sit == true then
+            local TpEnd = game:GetService("TweenService"):Create(game.Players.LocalPlayer.Character.HumanoidRootPart, TweenInfo.new(17, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {CFrame = CFrame.new(0.5, -78, -49429)})
+            TpEnd:Play()
+            if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid") and game.Players.LocalPlayer.Character.Humanoid.RootPart and game.Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("VelocityHandler") == nil then
+                local bv = Instance.new("BodyVelocity")
+                bv.Name = "VelocityHandler"
+                bv.Parent = game.Players.LocalPlayer.Character.HumanoidRootPart
+                bv.MaxForce = Vector3.new(100000, 100000, 100000)
+                bv.Velocity = Vector3.new(0, 0, 0)
+            end
+            repeat task.wait() until workspace.RuntimeItems:FindFirstChild("Bond")
+            TpEnd:Cancel()
+            for i, v in pairs(workspace.RuntimeItems:GetChildren()) do
+                if v.Name:find("Bond") and v:FindFirstChild("Part") then
+                    repeat task.wait()
+                        if v:FindFirstChild("Part") then
+                            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v:FindFirstChild("Part").CFrame
+                            game:GetService("ReplicatedStorage").Shared.Network.RemotePromise.Remotes.C_ActivateObject:FireServer(v)
+                        end
+                    until v:FindFirstChild("Part") == nil
+                end
+            end
+        end
+        task.wait()
+    end
+end
+
+-- Functions
+local function tweenButton(button, hover)
+    local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local targetColor = hover and AURORA_COLORS.secondary or (button == submitButton and AURORA_COLORS.accent or AURORA_COLORS.primary)
+    TweenService:Create(button, tweenInfo, {BackgroundColor3 = targetColor}):Play()
+end
+
+local function verifyKey(key)
+    statusLabel.Text = "Verifying key..."
+    statusLabel.TextColor3 = AURORA_COLORS.primary
+    
+    -- Simple local verification (for demo; replace with server call if needed)
+    wait(1)  -- Simulate network delay
+    
+    if key == DEFAULT_KEY then
+        statusLabel.Text = "Key verified! Executing Elite Farm Script..."
+        statusLabel.TextColor3 = AURORA_COLORS.accent
+        screenGui:Destroy()  -- Close GUI on success
+        spawn(runEliteFarmScript)  -- Run the farm script
+        return true
+    else
+        statusLabel.Text = "Invalid key. Try again or get one from Discord."
+        statusLabel.TextColor3 = AURORA_COLORS.error
+        return false
+    end
+end
+
+local function getKey()
+    statusLabel.Text = "Copying Discord link to clipboard..."
+    -- Set clipboard to Discord link (assumes setclipboard is available via executor)
+    if setclipboard then
+        setclipboard(DISCORD_SERVER)
+    end
+    wait(1)
+    StarterGui:SetCore("SendNotification", {
+        Title = "Link Copied!";
+        Text = "Discord invite copied to clipboard. Paste and join!";
+        Duration = 5;
+    })
+    statusLabel.Text = "Link copied! Join the server for your key."
+    statusLabel.TextColor3 = AURORA_COLORS.primary
+end
+
+-- Button Events
+submitButton.MouseEnter:Connect(function() tweenButton(submitButton, true) end)
+submitButton.MouseLeave:Connect(function() tweenButton(submitButton, false) end)
+submitButton.MouseButton1Click:Connect(function()
+    local key = keyInput.Text
+    if key ~= "" then
+        verifyKey(key)
+    else
+        statusLabel.Text = "Please enter a key."
+        statusLabel.TextColor3 = AURORA_COLORS.error
+    end
+end)
+
+getKeyButton.MouseEnter:Connect(function() tweenButton(getKeyButton, true) end)
+getKeyButton.MouseLeave:Connect(function() tweenButton(getKeyButton, false) end)
+getKeyButton.MouseButton1Click:Connect(getKey)
+
+-- Discord Label Click
+discordLabel.MouseButton1Down:Connect(getKey)
+
+-- Input Enter key support
+keyInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        local key = keyInput.Text
+        if key ~= "" then
+            verifyKey(key)
+        end
+    end
+end)
+
+-- Initial fade-in animation
+mainFrame.Size = UDim2.new(0, 0, 0, 0)
+local fadeIn = TweenService:Create(mainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 400, 0, 300)})
+fadeIn:Play()
+
+print("Elite Key System loaded! Default key: " .. DEFAULT_KEY)
